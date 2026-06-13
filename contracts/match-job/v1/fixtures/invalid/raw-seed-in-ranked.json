@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "job_id": "job-ranked-01HQ8X3K9P2RZ4T7",
+  "match_id": "match-ranked-01HQ8X3K9P2RZ4T7",
+  "queue_type": "ranked",
+  "match_format": "single_table_match",
+  "game": {
+    "game_id": "poker-holdem-nl",
+    "game_version": "1.0.0",
+    "ruleset_version": {
+      "name": "holdem-no-limit",
+      "major": 1,
+      "minor": 0
+    },
+    "engine": {
+      "version": "0.7.0",
+      "image_ref": "registry.internal.bout.dev/engine-server:0.7.0",
+      "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  },
+  "schema_versions": {
+    "protocol_version": 0,
+    "state_schema_version": 1,
+    "replay_schema_version": 2,
+    "audit_schema_version": 0
+  },
+  "table": {
+    "table_size": 2,
+    "betting": "no_limit",
+    "small_blind": 50,
+    "big_blind": 100,
+    "initial_stack": 10000,
+    "ante": null,
+    "max_hands": 200,
+    "violation_threshold": 3
+  },
+  "decision_policy": {
+    "decision_timeout_ms": 2000
+  },
+  "seed": {
+    "commitment": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "material": {
+      "kind": "local_test_only",
+      "seed_hex": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+    }
+  },
+  "participants": [
+    {
+      "seat": 0,
+      "player_id": "player-amy",
+      "creator_id": "creator-amy",
+      "bot_id": "bot-river-shark",
+      "bot_version_id": "botver-river-shark-7",
+      "resource_tier": "standard",
+      "artifacts": {
+        "source_ref": "git+https://git.internal.bout.dev/amy/river-shark@v7",
+        "source_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+        "artifact_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+        "image_ref": "registry.internal.bout.dev/bots/river-shark:7",
+        "image_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      }
+    },
+    {
+      "seat": 1,
+      "player_id": "player-ben",
+      "creator_id": "creator-ben",
+      "bot_id": "bot-tight-tower",
+      "bot_version_id": "botver-tight-tower-3",
+      "resource_tier": "standard",
+      "artifacts": {
+        "source_ref": "git+https://git.internal.bout.dev/ben/tight-tower@v3",
+        "source_hash": "5555555555555555555555555555555555555555555555555555555555555555",
+        "artifact_hash": "6666666666666666666666666666666666666666666666666666666666666666",
+        "image_ref": "registry.internal.bout.dev/bots/tight-tower:3",
+        "image_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+      }
+    }
+  ],
+  "endpoints": [
+    {
+      "seat": 0,
+      "transport": "mtls_http_json",
+      "method": "POST",
+      "path": "/v0/decide",
+      "host": "bot-seat-0.match-ranked-01hq8x3k9p2rz4t7.svc.cluster.local",
+      "port": 8443,
+      "network_scope": "namespace_local",
+      "mtls": {
+        "client_cert_secret_ref": "secret://match-ranked/engine-client-cert",
+        "client_key_secret_ref": "secret://match-ranked/engine-client-key",
+        "ca_cert_secret_ref": "secret://match-ranked/match-ca"
+      }
+    },
+    {
+      "seat": 1,
+      "transport": "mtls_http_json",
+      "method": "POST",
+      "path": "/v0/decide",
+      "host": "bot-seat-1.match-ranked-01hq8x3k9p2rz4t7.svc.cluster.local",
+      "port": 8443,
+      "network_scope": "namespace_local",
+      "mtls": {
+        "client_cert_secret_ref": "secret://match-ranked/engine-client-cert",
+        "client_key_secret_ref": "secret://match-ranked/engine-client-key",
+        "ca_cert_secret_ref": "secret://match-ranked/match-ca"
+      }
+    }
+  ],
+  "artifacts": {
+    "log_destination": "s3://bout-match-logs/match-ranked-01HQ8X3K9P2RZ4T7/",
+    "replay_destination": "s3://bout-replays/match-ranked-01HQ8X3K9P2RZ4T7/replay.jsonl",
+    "result_manifest_destination": "s3://bout-results/match-ranked-01HQ8X3K9P2RZ4T7/result.json",
+    "audit_destination": "s3://bout-audit/match-ranked-01HQ8X3K9P2RZ4T7/"
+  }
+}
