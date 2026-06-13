@@ -3,7 +3,7 @@
   "match_id": "match_01HZX8H4F2P5M7T0VJ3-setup-infra",
   "job_ref": {
     "job_id": "job_01HZX8H4E0GGG777HHH888",
-    "job_payload_version": "match_job.v0"
+    "job_schema_version": 1
   },
   "status": "setup_failed",
   "participants": [

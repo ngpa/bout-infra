@@ -47,12 +47,16 @@ Top-level keys (all required unless noted):
 ### `job_ref` — reference, not embedding
 
 ```json
-{ "job_id": "job_…", "job_payload_version": "match_job.v0", "job_payload_digest": "sha256:…" }
+{ "job_id": "job-ranked-…", "job_schema_version": 1, "job_payload_digest": "sha256:…" }
 ```
 
-- `job_id` and `job_payload_version` are required. `job_payload_digest` is
+- `job_id` and `job_schema_version` are required. `job_payload_digest` is
   optional (content hash for traceability).
-- `job_payload_version` must be a BOT-85 `match_job.<vN>` reference.
+- `job_id` and `job_schema_version` mirror the BOT-85 match job payload's own
+  `job_id` (string) and integer `schema_version` const. BOT-85 ships
+  `contracts/match-job/v1/` with `schema_version: 1`, so a current result
+  envelope carries `job_schema_version: 1`; the field tracks whatever version
+  of the job payload actually ran (BOT-85 owns the bump policy).
 - The object is **closed to these three keys**. Any extra field (e.g.
   `seat_endpoints`, `ruleset_config`, `action_timeout_ms`) is rejected — that
   would mean BOT-99 had started re-owning the BOT-85 payload. Top-level

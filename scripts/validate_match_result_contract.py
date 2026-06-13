@@ -66,10 +66,12 @@ SEED_REVEAL_STATUSES = ("revealed", "withheld", "unavailable")
 
 # `job_ref` must reference the BOT-85 match job payload by id/version only. The
 # object is closed to this allowlist precisely so BOT-99 cannot quietly grow a
-# second copy of the BOT-85 payload schema.
-JOB_REF_REQUIRED_KEYS = ("job_id", "job_payload_version")
+# second copy of the BOT-85 payload schema. `job_id` and `job_schema_version`
+# mirror the BOT-85 `match-job` payload's own `job_id` (string) and
+# `schema_version` (integer const, currently 1 for `contracts/match-job/v1`).
+JOB_REF_REQUIRED_KEYS = ("job_id", "job_schema_version")
 JOB_REF_ALLOWED_KEYS = frozenset(
-    {"job_id", "job_payload_version", "job_payload_digest"}
+    {"job_id", "job_schema_version", "job_payload_digest"}
 )
 
 # Top-level keys that would mean the BOT-85 job payload was embedded rather than
@@ -188,21 +190,22 @@ def _validate_job_ref(env: Dict[str, Any], errors: List[str]) -> None:
     if not isinstance(job_ref, dict):
         errors.append("job_ref: required object referencing the BOT-85 job payload is missing")
         return
-    for key in JOB_REF_REQUIRED_KEYS:
-        if not isinstance(job_ref.get(key), str) or not job_ref.get(key):
-            errors.append(f"job_ref.{key}: required non-empty string is missing")
+    if not isinstance(job_ref.get("job_id"), str) or not job_ref.get("job_id"):
+        errors.append("job_ref.job_id: required non-empty string is missing")
+    # `job_schema_version` mirrors BOT-85's integer `schema_version` const, so
+    # the result envelope pins exactly which version of the job payload it ran.
+    version = job_ref.get("job_schema_version")
+    if not _is_int(version) or version < 1:
+        errors.append(
+            "job_ref.job_schema_version: required positive integer mirroring the "
+            f"BOT-85 match-job payload schema_version (e.g. 1), got {version!r}"
+        )
     extra = set(job_ref.keys()) - JOB_REF_ALLOWED_KEYS
     if extra:
         errors.append(
             "job_ref: must reference the BOT-85 job payload by id/version only, "
             f"not embed it; unexpected field(s) {sorted(extra)}. BOT-85 owns the "
             "job payload schema; BOT-99 references it."
-        )
-    version = job_ref.get("job_payload_version")
-    if isinstance(version, str) and version and not version.startswith("match_job."):
-        errors.append(
-            "job_ref.job_payload_version: expected a BOT-85 'match_job.<vN>' "
-            f"contract version reference, got {version!r}"
         )
 
 

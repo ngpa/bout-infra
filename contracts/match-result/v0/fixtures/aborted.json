@@ -3,7 +3,7 @@
   "match_id": "match_01HZXB73J4S7P9Y2ZM6-aborted",
   "job_ref": {
     "job_id": "job_01HZXB73I0MMMCCCNNNDDD",
-    "job_payload_version": "match_job.v0"
+    "job_schema_version": 1
   },
   "status": "aborted",
   "participants": [

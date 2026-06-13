@@ -159,7 +159,20 @@ class ValidFixtureTests(unittest.TestCase):
         self.assertLessEqual(
             set(env["job_ref"].keys()), contract.JOB_REF_ALLOWED_KEYS
         )
-        self.assertEqual(env["job_ref"]["job_payload_version"], "match_job.v0")
+        # job_schema_version mirrors BOT-85's integer schema_version const
+        # (match-job/v1 ships schema_version 1).
+        self.assertEqual(env["job_ref"]["job_schema_version"], 1)
+        self.assertIsInstance(env["job_ref"]["job_schema_version"], int)
+
+    def test_job_ref_rejects_non_integer_version(self):
+        env = copy.deepcopy(valid_fixture("completed_six_max.json"))
+        env["job_ref"]["job_schema_version"] = "match_job.v0"
+        self.assertTrue(
+            errors_contain(
+                contract.validate_envelope(env),
+                "job_ref.job_schema_version: required positive integer",
+            )
+        )
 
 
 class InvalidFixtureTests(unittest.TestCase):

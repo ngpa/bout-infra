@@ -3,7 +3,7 @@
   "match_id": "match_01HZX6S2C3N8K4P7QF6-six-max",
   "job_ref": {
     "job_id": "job_01HZX6S2A0AAA111BBB222",
-    "job_payload_version": "match_job.v0",
+    "job_schema_version": 1,
     "job_payload_digest": "sha256:9f2c1b7a4d5e6f8091a2b3c4d5e6f7081920a1b2c3d4e5f60718293a4b5c6d7e"
   },
   "status": "completed",

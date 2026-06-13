@@ -3,7 +3,7 @@
   "match_id": "match_01HZXA52H3R6N8W1XL5-canceled",
   "job_ref": {
     "job_id": "job_01HZXA52G0KKKAAALLLBBB",
-    "job_payload_version": "match_job.v0"
+    "job_schema_version": 1
   },
   "status": "canceled",
   "participants": [

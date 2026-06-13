@@ -3,7 +3,7 @@
   "match_id": "match_01HZX7B9D0M2J5R8TG1-heads-up",
   "job_ref": {
     "job_id": "job_01HZX7B9C0CCC333DDD444",
-    "job_payload_version": "match_job.v0"
+    "job_schema_version": 1
   },
   "status": "completed",
   "participants": [

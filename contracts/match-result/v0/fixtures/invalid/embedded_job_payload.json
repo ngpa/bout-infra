@@ -3,7 +3,7 @@
   "match_id": "match_invalid_embedded_job_payload",
   "job_ref": {
     "job_id": "job_invalid_007",
-    "job_payload_version": "match_job.v0",
+    "job_schema_version": 1,
     "seat_endpoints": {
       "0": "https://bot-seat-0.match.svc.cluster.local:8443/v0/decide",
       "1": "https://bot-seat-1.match.svc.cluster.local:8443/v0/decide"

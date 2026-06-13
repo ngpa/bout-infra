@@ -3,7 +3,7 @@
   "match_id": "match_invalid_duplicate_outcome_seat",
   "job_ref": {
     "job_id": "job_invalid_018",
-    "job_payload_version": "match_job.v0"
+    "job_schema_version": 1
   },
   "status": "completed",
   "participants": [
