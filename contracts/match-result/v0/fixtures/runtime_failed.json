@@ -1,0 +1,67 @@
+{
+  "schema_version": "match_result.v0",
+  "match_id": "match_01HZX9D1G2Q4L7V0WK4-runtime",
+  "job_ref": {
+    "job_id": "job_01HZX9D1F0III999JJJ000",
+    "job_payload_version": "match_job.v0"
+  },
+  "status": "runtime_failed",
+  "participants": [
+    { "seat_id": 0, "bot_id": "bot_aggrofish", "bot_version": "1.4.0" },
+    { "seat_id": 1, "bot_id": "bot_timeouter", "bot_version": "1.1.0" },
+    { "seat_id": 2, "bot_id": "bot_nit", "bot_version": "2.5.4" }
+  ],
+  "participant_outcomes": [
+    { "seat_id": 0, "rank": null, "net_chips": 1800, "outcome": "in_progress_at_failure" },
+    { "seat_id": 1, "rank": null, "net_chips": -1200, "outcome": "forfeited" },
+    { "seat_id": 2, "rank": null, "net_chips": -600, "outcome": "in_progress_at_failure" }
+  ],
+  "artifacts": {
+    "replay": {
+      "uri": "artifact://matches/match_01HZX9D1G2Q4L7V0WK4-runtime/replay.partial.jsonl",
+      "kind": "replay_jsonl_partial",
+      "validation": {
+        "status": "pending",
+        "replay_schema_version": 2,
+        "validated_event_count": 0
+      }
+    },
+    "logs": [
+      {
+        "uri": "artifact://matches/match_01HZX9D1G2Q4L7V0WK4-runtime/engine.log",
+        "kind": "engine_log"
+      }
+    ]
+  },
+  "seed_reveal": {
+    "status": "withheld",
+    "seed_commitment": "sha256:11223344556677889900aabbccddeeff00112233445566778899aabbccddeeff"
+  },
+  "metrics": {
+    "hands_played": 37,
+    "decisions_requested": 295,
+    "decisions_timed_out": 3,
+    "wall_clock_ms": 18472,
+    "engine_compute_ms": 388
+  },
+  "final_match_hash": null,
+  "engine_versions": {
+    "engine_version": "poker-engine 0.6.0",
+    "protocol_version": "poker-protocol::v0",
+    "ruleset_version": "nlhe:1.0",
+    "result_schema_version": "match_result.v0"
+  },
+  "failure": {
+    "failure_phase": "runtime",
+    "failure_kind": "bot_action_timeout",
+    "failure_message": "seat 1 exceeded the action deadline beyond the severe-violation threshold",
+    "retryable": false,
+    "seat_id": 1,
+    "details": {
+      "hand_id": "hand_0037",
+      "decision_id": "dec_0291",
+      "deadline_ms": 1500,
+      "consecutive_violations": 3
+    }
+  }
+}

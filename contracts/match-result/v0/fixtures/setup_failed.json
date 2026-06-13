@@ -1,0 +1,52 @@
+{
+  "schema_version": "match_result.v0",
+  "match_id": "match_01HZX8C0E1N3K6S9UH2-setup",
+  "job_ref": {
+    "job_id": "job_01HZX8C0D0EEE555FFF666",
+    "job_payload_version": "match_job.v0"
+  },
+  "status": "setup_failed",
+  "participants": [
+    { "seat_id": 0, "bot_id": "bot_aggrofish", "bot_version": "1.4.0" },
+    { "seat_id": 1, "bot_id": "bot_brokenimage", "bot_version": "0.0.1" },
+    { "seat_id": 2, "bot_id": "bot_nit", "bot_version": "2.5.4" }
+  ],
+  "participant_outcomes": [],
+  "artifacts": {
+    "replay": null,
+    "logs": [
+      {
+        "uri": "artifact://matches/match_01HZX8C0E1N3K6S9UH2-setup/orchestrator.log",
+        "kind": "orchestrator_log"
+      }
+    ]
+  },
+  "seed_reveal": {
+    "status": "withheld",
+    "seed_commitment": "sha256:abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc01"
+  },
+  "metrics": {
+    "hands_played": 0,
+    "decisions_requested": 0,
+    "decisions_timed_out": 0,
+    "wall_clock_ms": 4120
+  },
+  "final_match_hash": null,
+  "engine_versions": {
+    "engine_version": "poker-engine 0.6.0",
+    "protocol_version": "poker-protocol::v0",
+    "ruleset_version": "nlhe:1.0",
+    "result_schema_version": "match_result.v0"
+  },
+  "failure": {
+    "failure_phase": "setup",
+    "failure_kind": "bot_image_pull_failed",
+    "failure_message": "bot runtime image for seat 1 could not be pulled before match start",
+    "retryable": true,
+    "seat_id": 1,
+    "details": {
+      "readiness_stage": "bot_pod_pull",
+      "image_ref": "registry.internal/bots/bot_brokenimage@sha256:deadbeef"
+    }
+  }
+}

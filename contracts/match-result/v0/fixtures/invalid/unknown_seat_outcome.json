@@ -1,0 +1,46 @@
+{
+  "schema_version": "match_result.v0",
+  "match_id": "match_invalid_unknown_seat_outcome",
+  "job_ref": {
+    "job_id": "job_invalid_009",
+    "job_payload_version": "match_job.v0"
+  },
+  "status": "completed",
+  "participants": [
+    { "seat_id": 0, "bot_id": "bot_callbot", "bot_version": "0.9.3" },
+    { "seat_id": 1, "bot_id": "bot_gto_lite", "bot_version": "3.2.0" }
+  ],
+  "participant_outcomes": [
+    { "seat_id": 0, "rank": 2, "net_chips": -400, "outcome": "finished" },
+    { "seat_id": 1, "rank": 1, "net_chips": 400, "outcome": "finished" },
+    { "seat_id": 7, "rank": 3, "net_chips": 0, "outcome": "finished" }
+  ],
+  "artifacts": {
+    "replay": {
+      "uri": "artifact://matches/match_invalid_unknown_seat_outcome/replay.jsonl",
+      "kind": "replay_jsonl",
+      "validation": {
+        "status": "validated",
+        "replay_schema_version": 2
+      }
+    },
+    "logs": []
+  },
+  "seed_reveal": {
+    "status": "revealed",
+    "seed_commitment": "sha256:2222333344445555666677778888999900001111aaaabbbbccccddddeeeeffff"
+  },
+  "metrics": {
+    "hands_played": 15,
+    "decisions_requested": 120,
+    "decisions_timed_out": 0,
+    "wall_clock_ms": 4500
+  },
+  "final_match_hash": null,
+  "engine_versions": {
+    "engine_version": "poker-engine 0.6.0",
+    "protocol_version": "poker-protocol::v0",
+    "result_schema_version": "match_result.v0"
+  },
+  "failure": null
+}

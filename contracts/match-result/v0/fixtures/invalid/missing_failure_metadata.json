@@ -1,0 +1,41 @@
+{
+  "schema_version": "match_result.v0",
+  "match_id": "match_invalid_missing_failure_metadata",
+  "job_ref": {
+    "job_id": "job_invalid_001",
+    "job_payload_version": "match_job.v0"
+  },
+  "status": "runtime_failed",
+  "participants": [
+    { "seat_id": 0, "bot_id": "bot_callbot", "bot_version": "0.9.3" },
+    { "seat_id": 1, "bot_id": "bot_gto_lite", "bot_version": "3.2.0" }
+  ],
+  "participant_outcomes": [],
+  "artifacts": {
+    "replay": {
+      "uri": "artifact://matches/match_invalid_missing_failure_metadata/replay.partial.jsonl",
+      "kind": "replay_jsonl_partial",
+      "validation": {
+        "status": "pending",
+        "replay_schema_version": 2
+      }
+    },
+    "logs": []
+  },
+  "seed_reveal": {
+    "status": "withheld"
+  },
+  "metrics": {
+    "hands_played": 5,
+    "decisions_requested": 40,
+    "decisions_timed_out": 1,
+    "wall_clock_ms": 3000
+  },
+  "final_match_hash": null,
+  "engine_versions": {
+    "engine_version": "poker-engine 0.6.0",
+    "protocol_version": "poker-protocol::v0",
+    "result_schema_version": "match_result.v0"
+  },
+  "failure": null
+}

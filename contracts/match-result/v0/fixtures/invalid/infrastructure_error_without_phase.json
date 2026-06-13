@@ -1,0 +1,38 @@
+{
+  "schema_version": "match_result.v0",
+  "match_id": "match_invalid_infra_no_phase",
+  "job_ref": {
+    "job_id": "job_invalid_003",
+    "job_payload_version": "match_job.v0"
+  },
+  "status": "runtime_failed",
+  "participants": [
+    { "seat_id": 0, "bot_id": "bot_callbot", "bot_version": "0.9.3" },
+    { "seat_id": 1, "bot_id": "bot_gto_lite", "bot_version": "3.2.0" }
+  ],
+  "participant_outcomes": [],
+  "artifacts": {
+    "replay": null,
+    "logs": []
+  },
+  "seed_reveal": {
+    "status": "withheld"
+  },
+  "metrics": {
+    "hands_played": 8,
+    "decisions_requested": 60,
+    "decisions_timed_out": 0,
+    "wall_clock_ms": 5000
+  },
+  "final_match_hash": null,
+  "engine_versions": {
+    "engine_version": "poker-engine 0.6.0",
+    "protocol_version": "poker-protocol::v0",
+    "result_schema_version": "match_result.v0"
+  },
+  "failure": {
+    "failure_kind": "infrastructure_error",
+    "failure_message": "node evicted the engine pod mid-match",
+    "retryable": true
+  }
+}
