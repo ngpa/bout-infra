@@ -1,0 +1,50 @@
+{
+  "schema_version": "match_result.v0",
+  "match_id": "match_01HZXA52H3R6N8W1XL5-canceled",
+  "job_ref": {
+    "job_id": "job_01HZXA52G0KKKAAALLLBBB",
+    "job_schema_version": 1
+  },
+  "status": "canceled",
+  "participants": [
+    { "seat_id": 0, "bot_id": "bot_callbot", "bot_version": "0.9.3" },
+    { "seat_id": 1, "bot_id": "bot_gto_lite", "bot_version": "3.2.0" },
+    { "seat_id": 2, "bot_id": "bot_rocksteady", "bot_version": "2.0.1" }
+  ],
+  "participant_outcomes": [],
+  "artifacts": {
+    "replay": null,
+    "logs": [
+      {
+        "uri": "artifact://matches/match_01HZXA52H3R6N8W1XL5-canceled/orchestrator.log",
+        "kind": "orchestrator_log"
+      }
+    ]
+  },
+  "seed_reveal": {
+    "status": "unavailable"
+  },
+  "metrics": {
+    "hands_played": 0,
+    "decisions_requested": 0,
+    "decisions_timed_out": 0,
+    "wall_clock_ms": 1503
+  },
+  "final_match_hash": null,
+  "engine_versions": {
+    "engine_version": "poker-engine 0.6.0",
+    "protocol_version": "poker-protocol::v0",
+    "ruleset_version": "nlhe:1.0",
+    "result_schema_version": "match_result.v0"
+  },
+  "failure": {
+    "failure_phase": "setup",
+    "failure_kind": "external_cancellation",
+    "failure_message": "match job canceled by the requesting operator before the match started",
+    "retryable": true,
+    "details": {
+      "canceled_by": "operator_request",
+      "cancellation_stage": "pre_match"
+    }
+  }
+}

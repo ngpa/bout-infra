@@ -1,0 +1,38 @@
+{
+  "schema_version": "match_result.v0",
+  "match_id": "match_invalid_aborted_wrong_phase",
+  "job_ref": {
+    "job_id": "job_invalid_011",
+    "job_schema_version": 1
+  },
+  "status": "aborted",
+  "participants": [
+    { "seat_id": 0, "bot_id": "bot_callbot", "bot_version": "0.9.3" },
+    { "seat_id": 1, "bot_id": "bot_gto_lite", "bot_version": "3.2.0" }
+  ],
+  "participant_outcomes": [],
+  "artifacts": {
+    "replay": null,
+    "logs": []
+  },
+  "seed_reveal": {
+    "status": "withheld"
+  },
+  "metrics": {
+    "hands_played": 3,
+    "decisions_requested": 20,
+    "decisions_timed_out": 0,
+    "wall_clock_ms": 2500
+  },
+  "final_match_hash": null,
+  "engine_versions": {
+    "engine_version": "poker-engine 0.6.0",
+    "protocol_version": "poker-protocol::v0",
+    "result_schema_version": "match_result.v0"
+  },
+  "failure": {
+    "failure_phase": "runtime",
+    "failure_kind": "indeterminate_state",
+    "failure_message": "aborted results must use the control_plane phase, not runtime"
+  }
+}

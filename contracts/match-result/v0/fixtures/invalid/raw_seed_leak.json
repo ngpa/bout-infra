@@ -1,0 +1,48 @@
+{
+  "schema_version": "match_result.v0",
+  "match_id": "match_invalid_raw_seed_leak",
+  "job_ref": {
+    "job_id": "job_invalid_006",
+    "job_schema_version": 1
+  },
+  "status": "completed",
+  "participants": [
+    { "seat_id": 0, "bot_id": "bot_callbot", "bot_version": "0.9.3" },
+    { "seat_id": 1, "bot_id": "bot_gto_lite", "bot_version": "3.2.0" }
+  ],
+  "participant_outcomes": [
+    { "seat_id": 0, "rank": 2, "net_chips": -500, "outcome": "finished" },
+    { "seat_id": 1, "rank": 1, "net_chips": 500, "outcome": "finished" }
+  ],
+  "artifacts": {
+    "replay": {
+      "uri": "artifact://matches/match_invalid_raw_seed_leak/replay.jsonl",
+      "kind": "replay_jsonl",
+      "validation": {
+        "status": "validated",
+        "replay_schema_version": 2
+      }
+    },
+    "logs": []
+  },
+  "seed_reveal": {
+    "status": "revealed",
+    "seed_commitment": "sha256:feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface0",
+    "raw_seed": "8f3a1c0b9d2e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e",
+    "deck": ["As", "Kd", "Qh", "Jc", "Ts"],
+    "hole_cards": { "0": ["As", "Kd"], "1": ["Qh", "Jc"] }
+  },
+  "metrics": {
+    "hands_played": 30,
+    "decisions_requested": 240,
+    "decisions_timed_out": 0,
+    "wall_clock_ms": 9000
+  },
+  "final_match_hash": null,
+  "engine_versions": {
+    "engine_version": "poker-engine 0.6.0",
+    "protocol_version": "poker-protocol::v0",
+    "result_schema_version": "match_result.v0"
+  },
+  "failure": null
+}

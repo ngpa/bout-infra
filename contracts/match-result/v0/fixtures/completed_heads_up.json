@@ -1,0 +1,52 @@
+{
+  "schema_version": "match_result.v0",
+  "match_id": "match_01HZX7B9D0M2J5R8TG1-heads-up",
+  "job_ref": {
+    "job_id": "job_01HZX7B9C0CCC333DDD444",
+    "job_schema_version": 1
+  },
+  "status": "completed",
+  "participants": [
+    { "seat_id": 0, "bot_id": "bot_callbot", "bot_version": "0.9.3" },
+    { "seat_id": 1, "bot_id": "bot_gto_lite", "bot_version": "3.2.0" }
+  ],
+  "participant_outcomes": [
+    { "seat_id": 0, "rank": 2, "net_chips": -2750, "outcome": "finished" },
+    { "seat_id": 1, "rank": 1, "net_chips": 2750, "outcome": "finished" }
+  ],
+  "artifacts": {
+    "replay": {
+      "uri": "artifact://matches/match_01HZX7B9D0M2J5R8TG1-heads-up/replay.jsonl",
+      "kind": "replay_jsonl",
+      "validation": {
+        "status": "validated",
+        "replay_schema_version": 2,
+        "validated_event_count": 612
+      }
+    },
+    "logs": [],
+    "result_manifest": {
+      "uri": "artifact://matches/match_01HZX7B9D0M2J5R8TG1-heads-up/result.json",
+      "kind": "result_manifest"
+    }
+  },
+  "seed_reveal": {
+    "status": "revealed",
+    "seed_commitment": "sha256:00ffeeddccbbaa998877665544332211f0e1d2c3b4a5968778695a4b3c2d1e0f"
+  },
+  "metrics": {
+    "hands_played": 88,
+    "decisions_requested": 704,
+    "decisions_timed_out": 0,
+    "wall_clock_ms": 21044,
+    "engine_compute_ms": 503
+  },
+  "final_match_hash": null,
+  "engine_versions": {
+    "engine_version": "poker-engine 0.6.0",
+    "protocol_version": "poker-protocol::v0",
+    "ruleset_version": "nlhe:1.0",
+    "result_schema_version": "match_result.v0"
+  },
+  "failure": null
+}

@@ -46,3 +46,27 @@ jobs:
             fi
           done
           exit $fail
+
+  match-result-contract:
+    name: Match result envelope contract
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # The match-result contract is Python standard library only — no
+      # dependencies to install.
+
+      - name: Run contract tests
+        run: python -m unittest tests.test_match_result_contract -v
+
+      - name: Validate the whole fixture tree (valid pass, invalid reject)
+        run: python scripts/validate_match_result_contract.py

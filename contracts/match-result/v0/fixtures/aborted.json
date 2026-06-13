@@ -1,0 +1,63 @@
+{
+  "schema_version": "match_result.v0",
+  "match_id": "match_01HZXB73J4S7P9Y2ZM6-aborted",
+  "job_ref": {
+    "job_id": "job_01HZXB73I0MMMCCCNNNDDD",
+    "job_schema_version": 1
+  },
+  "status": "aborted",
+  "participants": [
+    { "seat_id": 0, "bot_id": "bot_aggrofish", "bot_version": "1.4.0" },
+    { "seat_id": 1, "bot_id": "bot_maniac", "bot_version": "1.0.7" },
+    { "seat_id": 2, "bot_id": "bot_nit", "bot_version": "2.5.4" }
+  ],
+  "participant_outcomes": [
+    { "seat_id": 0, "rank": null, "net_chips": 0, "outcome": "indeterminate" },
+    { "seat_id": 1, "rank": null, "net_chips": 0, "outcome": "indeterminate" },
+    { "seat_id": 2, "rank": null, "net_chips": 0, "outcome": "indeterminate" }
+  ],
+  "artifacts": {
+    "replay": {
+      "uri": "artifact://matches/match_01HZXB73J4S7P9Y2ZM6-aborted/replay.partial.jsonl",
+      "kind": "replay_jsonl_partial",
+      "validation": {
+        "status": "failed",
+        "replay_schema_version": 2,
+        "validated_event_count": 0
+      }
+    },
+    "logs": [
+      {
+        "uri": "artifact://matches/match_01HZXB73J4S7P9Y2ZM6-aborted/engine.log",
+        "kind": "engine_log"
+      }
+    ]
+  },
+  "seed_reveal": {
+    "status": "withheld",
+    "seed_commitment": "sha256:99887766554433221100ffeeddccbbaa99887766554433221100ffeeddccbbaa"
+  },
+  "metrics": {
+    "hands_played": 12,
+    "decisions_requested": 95,
+    "decisions_timed_out": 0,
+    "wall_clock_ms": 8801
+  },
+  "final_match_hash": null,
+  "engine_versions": {
+    "engine_version": "poker-engine 0.6.0",
+    "protocol_version": "poker-protocol::v0",
+    "ruleset_version": "nlhe:1.0",
+    "result_schema_version": "match_result.v0"
+  },
+  "failure": {
+    "failure_phase": "control_plane",
+    "failure_kind": "indeterminate_state",
+    "failure_message": "engine connection lost mid-hand; match state could not be reconciled, control plane aborted the runtime",
+    "retryable": false,
+    "details": {
+      "abort_reason": "engine_unreachable_after_decision",
+      "last_known_hand_id": "hand_0012"
+    }
+  }
+}
