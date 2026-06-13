@@ -65,6 +65,13 @@ INVALID_FIXTURE_REASONS = {
     "duplicate_seat.json": "duplicate seat_id",
     "completed_replay_missing_validation.json": "validation: required object is missing",
     "infrastructure_error_status.json": "status: must be one of",
+    "setup_failed_with_replay.json": "setup-phase failure must not carry an in-match replay",
+    "non_completed_validated_replay.json": "must not report a 'validated' replay",
+    "completed_incomplete_outcomes.json": "missing outcomes for seat(s) [2]",
+    "completed_duplicate_outcome_seat.json": "duplicate outcome seat_id(s) [0]",
+    "completed_outcome_missing_fields.json": "requires an integer chip result",
+    "malformed_log_ref.json": "artifacts.logs[0]: artifact reference must be an object",
+    "malformed_result_manifest.json": "artifacts.result_manifest.uri",
 }
 
 
@@ -245,6 +252,92 @@ class MutationRuleTests(unittest.TestCase):
             errors_contain(
                 contract.validate_envelope(env),
                 "completed result must reference a replay artifact",
+            )
+        )
+
+    def test_completed_outcomes_must_cover_every_seat(self):
+        env = copy.deepcopy(self.base)
+        env["participant_outcomes"] = env["participant_outcomes"][:-1]
+        self.assertTrue(
+            errors_contain(
+                contract.validate_envelope(env),
+                "missing outcomes for seat(s)",
+            )
+        )
+
+    def test_completed_outcomes_reject_duplicate_seat(self):
+        env = copy.deepcopy(self.base)
+        env["participant_outcomes"][1]["seat_id"] = env["participant_outcomes"][0][
+            "seat_id"
+        ]
+        self.assertTrue(
+            errors_contain(
+                contract.validate_envelope(env),
+                "duplicate outcome seat_id(s)",
+            )
+        )
+
+    def test_completed_outcome_requires_shape(self):
+        env = copy.deepcopy(self.base)
+        del env["participant_outcomes"][0]["net_chips"]
+        del env["participant_outcomes"][0]["outcome"]
+        errors = contract.validate_envelope(env)
+        self.assertTrue(errors_contain(errors, "requires an integer chip result"))
+        self.assertTrue(errors_contain(errors, "requires a non-empty outcome string"))
+
+    def test_setup_phase_failure_must_not_carry_replay(self):
+        env = copy.deepcopy(self.base)
+        env["status"] = "setup_failed"
+        env["participant_outcomes"] = []
+        env["failure"] = {
+            "failure_phase": "setup",
+            "failure_kind": "bot_pod_unready",
+            "failure_message": "no match ran",
+        }
+        # replay object is still present from the completed baseline.
+        self.assertTrue(
+            errors_contain(
+                contract.validate_envelope(env),
+                "setup-phase failure must not carry an in-match replay",
+            )
+        )
+
+    def test_non_completed_must_not_report_validated_replay(self):
+        env = copy.deepcopy(self.base)
+        env["status"] = "runtime_failed"
+        env["participant_outcomes"] = [
+            {"seat_id": p["seat_id"], "rank": None, "net_chips": 0, "outcome": "forfeited"}
+            for p in env["participants"]
+        ]
+        env["failure"] = {
+            "failure_phase": "runtime",
+            "failure_kind": "bot_action_timeout",
+            "failure_message": "still validated replay",
+        }
+        # replay validation.status is still 'validated' from the baseline.
+        self.assertTrue(
+            errors_contain(
+                contract.validate_envelope(env),
+                "must not report a 'validated' replay",
+            )
+        )
+
+    def test_malformed_log_ref_rejected(self):
+        env = copy.deepcopy(self.base)
+        env["artifacts"]["logs"] = ["not-a-ref"]
+        self.assertTrue(
+            errors_contain(
+                contract.validate_envelope(env),
+                "artifacts.logs[0]: artifact reference must be an object",
+            )
+        )
+
+    def test_malformed_result_manifest_rejected(self):
+        env = copy.deepcopy(self.base)
+        env["artifacts"]["result_manifest"] = {"uri": "not-uri"}
+        self.assertTrue(
+            errors_contain(
+                contract.validate_envelope(env), "artifacts.result_manifest.uri"
             )
         )
 

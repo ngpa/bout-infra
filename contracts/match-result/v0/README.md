@@ -36,7 +36,7 @@ Top-level keys (all required unless noted):
 | `job_ref` | object | Reference to the BOT-85 job payload — see below. |
 | `status` | string | Terminal status enum — see below. |
 | `participants` | array | 2+ unique seats; public attribution only. |
-| `participant_outcomes` | array | Public per-seat outcomes; references known seats. Non-empty for `completed`. |
+| `participant_outcomes` | array | Public per-seat outcomes. For `completed`, must cover every participant seat exactly once with `rank`/`net_chips`/`outcome`; for other statuses, any present outcome must reference a known seat. |
 | `artifacts` | object | `replay` (object\|null), optional `logs[]`, optional `result_manifest`. |
 | `seed_reveal` | object | `status` enum + optional public `seed_commitment`. No raw seed. |
 | `metrics` | object | Runtime metrics summary (`hands_played`, `decisions_requested`, `wall_clock_ms`, …). |
@@ -113,10 +113,18 @@ artifact://matches/<match_id>/replay.jsonl
   `kind`, and a `validation` object (`status` ∈
   `validated|failed|pending|skipped`, plus `replay_schema_version`).
 - A `completed` result **must** reference a replay **and** that replay's
-  `validation.status` must be `validated`. Non-completed results report
-  available/partial artifacts honestly and never fabricate a validated replay.
+  `validation.status` must be `validated`.
+- A **setup-phase failure must not carry an in-match replay** — no match
+  runtime ran, so `artifacts.replay` must be `null` (enforced for any
+  non-completed status whose `failure_phase` is `setup`).
+- A **non-completed result must not report a `validated` replay**: a validated
+  replay implies the match completed. `runtime`/`control_plane`-phase results
+  may reference a partial replay, but its `validation.status` must be
+  `failed`/`pending`/`skipped`. Non-completed results report available/partial
+  artifacts honestly and never fabricate a validated replay.
 - `logs[]` and `result_manifest` are optional references with the same
-  `{uri, kind}` shape.
+  `{uri, kind}` shape, and are validated when present (a malformed log entry or
+  result-manifest reference is rejected).
 
 ## Metrics summary
 

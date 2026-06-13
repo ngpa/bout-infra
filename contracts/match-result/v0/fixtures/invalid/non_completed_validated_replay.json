@@ -1,0 +1,50 @@
+{
+  "schema_version": "match_result.v0",
+  "match_id": "match_invalid_non_completed_validated_replay",
+  "job_ref": {
+    "job_id": "job_invalid_016",
+    "job_payload_version": "match_job.v0"
+  },
+  "status": "runtime_failed",
+  "participants": [
+    { "seat_id": 0, "bot_id": "bot_callbot", "bot_version": "0.9.3" },
+    { "seat_id": 1, "bot_id": "bot_timeouter", "bot_version": "1.1.0" }
+  ],
+  "participant_outcomes": [
+    { "seat_id": 0, "rank": null, "net_chips": 500, "outcome": "in_progress_at_failure" },
+    { "seat_id": 1, "rank": null, "net_chips": -500, "outcome": "forfeited" }
+  ],
+  "artifacts": {
+    "replay": {
+      "uri": "artifact://matches/match_invalid_non_completed_validated_replay/replay.jsonl",
+      "kind": "replay_jsonl",
+      "validation": {
+        "status": "validated",
+        "replay_schema_version": 2
+      }
+    },
+    "logs": []
+  },
+  "seed_reveal": {
+    "status": "withheld"
+  },
+  "metrics": {
+    "hands_played": 9,
+    "decisions_requested": 72,
+    "decisions_timed_out": 2,
+    "wall_clock_ms": 6000
+  },
+  "final_match_hash": null,
+  "engine_versions": {
+    "engine_version": "poker-engine 0.6.0",
+    "protocol_version": "poker-protocol::v0",
+    "result_schema_version": "match_result.v0"
+  },
+  "failure": {
+    "failure_phase": "runtime",
+    "failure_kind": "bot_action_timeout",
+    "failure_message": "seat 1 timed out; a non-completed result must not report a validated replay",
+    "retryable": false,
+    "seat_id": 1
+  }
+}

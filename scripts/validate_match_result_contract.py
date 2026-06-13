@@ -155,6 +155,29 @@ def _scan_banned_keys(node: Any, path: str, errors: List[str]) -> None:
             _scan_banned_keys(item, f"{path}[{i}]", errors)
 
 
+def _failure_phase(env: Dict[str, Any]) -> Any:
+    """Return the declared failure_phase, or None if there is no failure."""
+    failure = env.get("failure")
+    if isinstance(failure, dict):
+        return failure.get("failure_phase")
+    return None
+
+
+def _validate_artifact_ref(ref: Any, path: str, errors: List[str]) -> None:
+    """Validate the shared {uri, kind} artifact-reference shape."""
+    if not isinstance(ref, dict):
+        errors.append(f"{path}: artifact reference must be an object with uri/kind")
+        return
+    uri = ref.get("uri")
+    if not isinstance(uri, str) or "://" not in uri:
+        errors.append(
+            f"{path}.uri: required URI-style reference is missing or malformed "
+            "(e.g. 'artifact://matches/<match_id>/replay.jsonl')"
+        )
+    if not isinstance(ref.get("kind"), str) or not ref.get("kind"):
+        errors.append(f"{path}.kind: required non-empty string is missing")
+
+
 # ---------------------------------------------------------------------------
 # Sub-validators
 # ---------------------------------------------------------------------------
@@ -231,6 +254,7 @@ def _validate_outcomes(
         errors.append("participant_outcomes: required array is missing")
         return
     known = set(seats)
+    outcome_seats: List[int] = []
     for i, o in enumerate(outcomes):
         if not isinstance(o, dict):
             errors.append(f"participant_outcomes[{i}]: must be an object")
@@ -240,16 +264,72 @@ def _validate_outcomes(
             errors.append(
                 f"participant_outcomes[{i}].seat_id: required integer is missing"
             )
-        elif seat_id not in known:
+        else:
+            outcome_seats.append(seat_id)
+            if seat_id not in known:
+                errors.append(
+                    f"participant_outcomes[{i}].seat_id: references unknown seat "
+                    f"{seat_id}; not present in participants {sorted(known)}"
+                )
+        # Basic outcome shape, enforced for every status that reports outcomes.
+        if "net_chips" in o and not _is_int(o.get("net_chips")):
             errors.append(
-                f"participant_outcomes[{i}].seat_id: references unknown seat "
-                f"{seat_id}; not present in participants {sorted(known)}"
+                f"participant_outcomes[{i}].net_chips: must be an integer when present"
             )
-    if status == "completed" and not outcomes:
-        errors.append(
-            "participant_outcomes: a completed result must report outcomes for "
-            "its participants"
-        )
+        if "outcome" in o and (
+            not isinstance(o.get("outcome"), str) or not o.get("outcome")
+        ):
+            errors.append(
+                f"participant_outcomes[{i}].outcome: must be a non-empty string when present"
+            )
+        if "rank" in o and o.get("rank") is not None and not _is_int(o.get("rank")):
+            errors.append(
+                f"participant_outcomes[{i}].rank: must be an integer or null"
+            )
+
+    if status == "completed":
+        if not outcomes:
+            errors.append(
+                "participant_outcomes: a completed result must report outcomes for "
+                "its participants"
+            )
+            return
+        # A completed result must cover each participant seat exactly once and
+        # carry the actual public outcome fields. This is the ingestion contract
+        # for per-seat results, so it must be unambiguous.
+        counts: Dict[int, int] = {}
+        for s in outcome_seats:
+            counts[s] = counts.get(s, 0) + 1
+        dups = sorted(s for s, c in counts.items() if c > 1)
+        if dups:
+            errors.append(
+                f"participant_outcomes: completed result has duplicate outcome "
+                f"seat_id(s) {dups}; each participant must appear exactly once"
+            )
+        missing = sorted(known - set(outcome_seats))
+        if missing:
+            errors.append(
+                f"participant_outcomes: completed result is missing outcomes for "
+                f"seat(s) {missing}; outcomes must cover every participant seat"
+            )
+        for i, o in enumerate(outcomes):
+            if not isinstance(o, dict):
+                continue
+            if not _is_int(o.get("rank")):
+                errors.append(
+                    f"participant_outcomes[{i}].rank: a completed result requires "
+                    "an integer standing/rank"
+                )
+            if not _is_int(o.get("net_chips")):
+                errors.append(
+                    f"participant_outcomes[{i}].net_chips: a completed result "
+                    "requires an integer chip result"
+                )
+            if not isinstance(o.get("outcome"), str) or not o.get("outcome"):
+                errors.append(
+                    f"participant_outcomes[{i}].outcome: a completed result "
+                    "requires a non-empty outcome string"
+                )
 
 
 def _validate_replay(
@@ -265,11 +345,33 @@ def _validate_replay(
     else:
         replay = artifacts.get("replay")
 
+    phase = _failure_phase(env)
+
     if status == "completed" and replay is None:
         errors.append(
             "artifacts.replay: a completed result must reference a replay "
             "artifact; replay is null/absent"
         )
+
+    # A setup-phase failure happens before the match runtime ran, so there is no
+    # in-match replay to reference. Reject one rather than fabricating it.
+    if status != "completed" and phase == "setup" and replay is not None:
+        errors.append(
+            "artifacts.replay: a setup-phase failure must not carry an in-match "
+            "replay; no match runtime ran"
+        )
+
+    # Validate the optional logs[] / result_manifest references when present.
+    logs = artifacts.get("logs")
+    if logs is not None:
+        if not isinstance(logs, list):
+            errors.append("artifacts.logs: must be an array of artifact references")
+        else:
+            for i, ref in enumerate(logs):
+                _validate_artifact_ref(ref, f"artifacts.logs[{i}]", errors)
+    manifest = artifacts.get("result_manifest")
+    if manifest is not None:
+        _validate_artifact_ref(manifest, "artifacts.result_manifest", errors)
 
     if replay is None:
         return
@@ -277,14 +379,7 @@ def _validate_replay(
     if not isinstance(replay, dict):
         errors.append("artifacts.replay: must be an object or null")
         return
-    uri = replay.get("uri")
-    if not isinstance(uri, str) or "://" not in uri:
-        errors.append(
-            "artifacts.replay.uri: required URI-style reference is missing or "
-            "malformed (e.g. 'artifact://matches/<match_id>/replay.jsonl')"
-        )
-    if not isinstance(replay.get("kind"), str) or not replay.get("kind"):
-        errors.append("artifacts.replay.kind: required non-empty string is missing")
+    _validate_artifact_ref(replay, "artifacts.replay", errors)
 
     validation = replay.get("validation")
     if not isinstance(validation, dict):
@@ -308,6 +403,14 @@ def _validate_replay(
         errors.append(
             "artifacts.replay.validation.status: a completed result requires a "
             f"'validated' replay, got {vstatus!r}"
+        )
+    # Only a completed match yields a validated replay. A non-completed status
+    # reporting a 'validated' replay would be fabricating a completed match.
+    if status != "completed" and vstatus == "validated":
+        errors.append(
+            "artifacts.replay.validation.status: a non-completed result must not "
+            f"report a 'validated' replay (status '{status}'); a validated replay "
+            "implies the match completed"
         )
 
 
