@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "job_id": "job-challenge-7K3M",
+  "match_id": "match-challenge-7K3M",
+  "queue_type": "challenge",
+  "match_format": "cash_table",
+  "game": {
+    "game_id": "poker-holdem-nl",
+    "game_version": "1.0.0",
+    "ruleset_version": {
+      "name": "holdem-no-limit",
+      "major": 1,
+      "minor": 0
+    },
+    "engine": {
+      "version": "0.7.0",
+      "image_ref": "registry.internal.bout.dev/engine-server:0.7.0",
+      "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  },
+  "schema_versions": {
+    "protocol_version": 0,
+    "state_schema_version": 1,
+    "replay_schema_version": 2,
+    "audit_schema_version": 0
+  },
+  "table": {
+    "table_size": 3,
+    "betting": "no_limit",
+    "small_blind": 25,
+    "big_blind": 50,
+    "initial_stack": 5000,
+    "ante": null,
+    "max_hands": 120,
+    "violation_threshold": 3
+  },
+  "decision_policy": {
+    "decision_timeout_ms": 1500
+  },
+  "seed": {
+    "commitment": "f0e1d2c3b4a5968778695a4b3c2d1e0ff0e1d2c3b4a5968778695a4b3c2d1e0f"
+  },
+  "participants": [
+    {
+      "seat": 0,
+      "player_id": "player-cara",
+      "creator_id": "creator-cara",
+      "bot_id": "bot-bluff-engine",
+      "bot_version_id": "botver-bluff-engine-12",
+      "resource_tier": "standard",
+      "artifacts": {
+        "source_ref": "git+https://git.internal.bout.dev/cara/bluff-engine@v12",
+        "source_hash": "9882dff89295c3037799707b601f5aeb99b45444e8b3b9098ae5c07845516be5",
+        "artifact_hash": "dc661c66f97bbc5efffbee98e1f6e8ae56258bafc094af577fb7bb0d137486c9",
+        "image_ref": "registry.internal.bout.dev/bots/bluff-engine:12",
+        "image_digest": "sha256:1e5c334c2190da43d36469e51f2c96f852ed0279026a882b1e7b60efe032ff1b"
+      }
+    },
+    {
+      "seat": 1,
+      "player_id": "player-dan",
+      "creator_id": "creator-dan",
+      "bot_id": "bot-grinder",
+      "bot_version_id": "botver-grinder-4",
+      "resource_tier": "standard",
+      "starting_stack": 5000,
+      "artifacts": {
+        "source_ref": "git+https://git.internal.bout.dev/dan/grinder@v4",
+        "source_hash": "99e24da4efdc0afbd7edb1df3070f6b484d3bb7daebae0730361aef734561ebd",
+        "artifact_hash": "f9b0596f00e498a64e63f084354df522d7c85c5d6a1cfd0bf059e927e8d61715",
+        "image_ref": "registry.internal.bout.dev/bots/grinder:4",
+        "image_digest": "sha256:0fdadd06c23c20a77dc3dcd0704e8be0396f71ed9865b60c57c868470e3241e0"
+      }
+    },
+    {
+      "seat": 2,
+      "player_id": "player-eve",
+      "creator_id": "creator-eve",
+      "bot_id": "bot-maniac",
+      "bot_version_id": "botver-maniac-9",
+      "resource_tier": "standard",
+      "artifacts": {
+        "source_ref": "git+https://git.internal.bout.dev/eve/maniac@v9",
+        "source_hash": "65a8db72227eb5b5bff01e2c9c177b3108488c9603eeaf254f7e1b3890e37fa5",
+        "artifact_hash": "f32d6a2c1c7ac0de865a6f85e2a7ff86a5f4d32d09f2587a49ab2ca9ca7fecf7",
+        "image_ref": "registry.internal.bout.dev/bots/maniac:9",
+        "image_digest": "sha256:c18d2c930205f49fc1ba715371ead6d66c7e26573aecb94253b824c190101235"
+      }
+    }
+  ],
+  "endpoints": [
+    {
+      "seat": 0,
+      "transport": "mtls_http_json",
+      "method": "POST",
+      "path": "/v0/decide",
+      "host": "bot-seat-0.match-challenge-7k3m.svc.cluster.local",
+      "port": 8443,
+      "network_scope": "namespace_local",
+      "mtls": {
+        "client_cert_secret_ref": "secret://match-challenge/engine-client-cert",
+        "client_key_secret_ref": "secret://match-challenge/engine-client-key",
+        "ca_cert_secret_ref": "secret://match-challenge/match-ca"
+      }
+    },
+    {
+      "seat": 1,
+      "transport": "mtls_http_json",
+      "method": "POST",
+      "path": "/v0/decide",
+      "host": "bot-seat-1.match-challenge-7k3m.svc.cluster.local",
+      "port": 8443,
+      "network_scope": "namespace_local",
+      "timeout_ms": 2500,
+      "mtls": {
+        "client_cert_secret_ref": "secret://match-challenge/engine-client-cert",
+        "client_key_secret_ref": "secret://match-challenge/engine-client-key",
+        "ca_cert_secret_ref": "secret://match-challenge/match-ca"
+      }
+    },
+    {
+      "seat": 2,
+      "transport": "mtls_http_json",
+      "method": "POST",
+      "path": "/v0/decide",
+      "host": "bot-seat-2.match-challenge-7k3m.svc.cluster.local",
+      "port": 8443,
+      "network_scope": "namespace_local",
+      "mtls": {
+        "client_cert_secret_ref": "secret://match-challenge/engine-client-cert",
+        "client_key_secret_ref": "secret://match-challenge/engine-client-key",
+        "ca_cert_secret_ref": "secret://match-challenge/match-ca"
+      }
+    }
+  ],
+  "artifacts": {
+    "log_destination": "s3://bout-match-logs/match-challenge-7K3M/",
+    "replay_destination": "s3://bout-replays/match-challenge-7K3M/replay.jsonl",
+    "result_manifest_destination": "s3://bout-results/match-challenge-7K3M/result.json"
+  }
+}

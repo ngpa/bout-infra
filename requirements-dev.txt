@@ -1,0 +1,4 @@
+# Development dependencies for the Bout match job payload contract.
+# jsonschema 4.18+ ships the Draft 2020-12 validator and meta-schema used by
+# contracts/match-job/v1/schema.json and scripts/validate_match_job_contract.py.
+jsonschema>=4.18,<5

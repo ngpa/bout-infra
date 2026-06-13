@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bout.dev/contracts/match-job/v1/schema.json",
+  "title": "Bout match job payload (v1)",
+  "description": "Versioned backend/matchmaker-emitted match job payload consumed by the orchestrator (BOT-182) and translated into engine-server match config (BOT-42). This is the job *input* contract only; the match result envelope and terminal status / failure taxonomy are owned by BOT-99 and MUST NOT appear here. The per-seat bot action lane is private mTLS HTTP/JSON carrying the canonical poker-protocol::v0 envelope at POST /v0/decide; the transport is always HTTP/JSON, never a binary RPC framing (see docs/DECISIONS.md 2026-06-09).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "match_id",
+    "queue_type",
+    "match_format",
+    "game",
+    "schema_versions",
+    "table",
+    "decision_policy",
+    "seed",
+    "participants",
+    "endpoints",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": {
+      "description": "Match job payload contract version. A bump is required for any required-field addition, field removal, enum semantic change, or hash/version semantic change.",
+      "const": 1
+    },
+    "job_id": {
+      "description": "Queue/job identity assigned by the backend matchmaker.",
+      "$ref": "#/$defs/identifier"
+    },
+    "match_id": {
+      "description": "Game/audit/result correlation id. Flows into the engine, replay header, and (later) the BOT-99 result envelope.",
+      "$ref": "#/$defs/identifier"
+    },
+    "queue_type": {
+      "description": "Which queue produced this job.",
+      "enum": ["ranked", "challenge", "test"]
+    },
+    "match_format": {
+      "description": "Table/match format. Deliberately N-seat: never assume exactly two participants.",
+      "enum": ["single_table_match", "cash_table"]
+    },
+    "game": {"$ref": "#/$defs/game"},
+    "schema_versions": {"$ref": "#/$defs/schema_versions"},
+    "table": {"$ref": "#/$defs/table"},
+    "decision_policy": {"$ref": "#/$defs/decision_policy"},
+    "seed": {"$ref": "#/$defs/seed"},
+    "participants": {
+      "description": "One participant per occupied seat. Minimum two; the contract is N-seat, not heads-up-only. Exact seat coverage and uniqueness are enforced by the semantic validator.",
+      "type": "array",
+      "minItems": 2,
+      "items": {"$ref": "#/$defs/participant"}
+    },
+    "endpoints": {
+      "description": "One private per-seat action endpoint per occupied seat. Must align seat-for-seat with participants (enforced by the semantic validator).",
+      "type": "array",
+      "minItems": 2,
+      "items": {"$ref": "#/$defs/endpoint"}
+    },
+    "artifacts": {"$ref": "#/$defs/artifacts"}
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "sha256_hex": {
+      "description": "Lowercase hex SHA-256 digest (64 chars).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "oci_digest": {
+      "description": "OCI content digest, e.g. sha256:<64 hex>.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "ref_string": {
+      "description": "Non-empty whitespace-free reference token (image ref, source ref, destination uri).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^\\S+$"
+    },
+    "positive_int": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ruleset_version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "major", "minor"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 128},
+        "major": {"type": "integer", "minimum": 0},
+        "minor": {"type": "integer", "minimum": 0}
+      }
+    },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["game_id", "game_version", "ruleset_version", "engine"],
+      "properties": {
+        "game_id": {"$ref": "#/$defs/identifier"},
+        "game_version": {"type": "string", "minLength": 1, "maxLength": 64},
+        "ruleset_version": {"$ref": "#/$defs/ruleset_version"},
+        "engine": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version", "image_ref", "image_digest"],
+          "properties": {
+            "version": {"type": "string", "minLength": 1, "maxLength": 64},
+            "image_ref": {"$ref": "#/$defs/ref_string"},
+            "image_digest": {"$ref": "#/$defs/oci_digest"}
+          }
+        }
+      }
+    },
+    "schema_versions": {
+      "description": "Versions needed to keep replay/result/audit artifacts attributable. protocol_version is pinned to the canonical poker-protocol::v0 envelope.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "state_schema_version",
+        "replay_schema_version",
+        "audit_schema_version"
+      ],
+      "properties": {
+        "protocol_version": {"const": 0},
+        "state_schema_version": {"$ref": "#/$defs/positive_int"},
+        "replay_schema_version": {"$ref": "#/$defs/positive_int"},
+        "audit_schema_version": {"type": "integer", "minimum": 0}
+      }
+    },
+    "table": {
+      "description": "No-limit blinds-only hold'em table config. Antes are a reserved future value: the only accepted shape is absent or explicit null.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table_size",
+        "betting",
+        "small_blind",
+        "big_blind",
+        "initial_stack",
+        "max_hands",
+        "violation_threshold"
+      ],
+      "properties": {
+        "table_size": {"type": "integer", "minimum": 2, "maximum": 10},
+        "betting": {"const": "no_limit"},
+        "small_blind": {"$ref": "#/$defs/positive_int"},
+        "big_blind": {"$ref": "#/$defs/positive_int"},
+        "initial_stack": {"$ref": "#/$defs/positive_int"},
+        "ante": {
+          "description": "Reserved. Antes are not implemented; only null is accepted, mirroring the engine's BOT-56 rejection of ante-bearing config.",
+          "type": "null"
+        },
+        "max_hands": {"$ref": "#/$defs/positive_int"},
+        "violation_threshold": {
+          "description": "Severe-violation threshold (per seat, per match) handed to the engine's ViolationPolicy.",
+          "$ref": "#/$defs/positive_int"
+        }
+      }
+    },
+    "decision_policy": {
+      "description": "Match-level decision deadline. Each endpoint may override with its own timeout_ms; otherwise it inherits this value.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision_timeout_ms"],
+      "properties": {
+        "decision_timeout_ms": {"$ref": "#/$defs/positive_int"}
+      }
+    },
+    "seed": {
+      "description": "Seed commitment and optional seed-contribution metadata. Raw private seed material must never appear in a public (ranked/challenge) job; the only sanctioned raw-seed shape is the explicit local_test_only material, allowed for test queue jobs.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commitment"],
+      "properties": {
+        "commitment": {
+          "description": "sha256(seed) published before the match. Safe to publish; the raw seed is not. The contract does not recompute this digest (BOT-47 owns seed contribution).",
+          "$ref": "#/$defs/sha256_hex"
+        },
+        "contribution_protocol": {
+          "description": "Optional reference to the seed-contribution protocol version (BOT-47).",
+          "$ref": "#/$defs/ruleset_version"
+        },
+        "material": {
+          "description": "Optional pointer to seed material. A secret_ref is an opaque reference resolved by the orchestrator; local_test_only carries a raw 32-byte hex seed and is permitted only for test-queue jobs.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "secret_ref"],
+              "properties": {
+                "kind": {"const": "secret_ref"},
+                "secret_ref": {"$ref": "#/$defs/ref_string"}
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "seed_hex"],
+              "properties": {
+                "kind": {"const": "local_test_only"},
+                "seed_hex": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+              }
+            }
+          ]
+        }
+      }
+    },
+    "participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seat",
+        "player_id",
+        "creator_id",
+        "bot_id",
+        "bot_version_id",
+        "resource_tier",
+        "artifacts"
+      ],
+      "properties": {
+        "seat": {"type": "integer", "minimum": 0, "maximum": 9},
+        "player_id": {"$ref": "#/$defs/identifier"},
+        "creator_id": {"$ref": "#/$defs/identifier"},
+        "bot_id": {"$ref": "#/$defs/identifier"},
+        "bot_version_id": {"$ref": "#/$defs/identifier"},
+        "resource_tier": {
+          "description": "MVP resource tier. The only documented value today is standard.",
+          "enum": ["standard"]
+        },
+        "starting_stack": {
+          "description": "Optional per-seat starting stack override. Defaults to table.initial_stack.",
+          "$ref": "#/$defs/positive_int"
+        },
+        "artifacts": {
+          "description": "Immutable attribution references for this bot version. All five are required so a queued job can never under-attribute a participant.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_ref",
+            "source_hash",
+            "artifact_hash",
+            "image_ref",
+            "image_digest"
+          ],
+          "properties": {
+            "source_ref": {"$ref": "#/$defs/ref_string"},
+            "source_hash": {"$ref": "#/$defs/sha256_hex"},
+            "artifact_hash": {"$ref": "#/$defs/sha256_hex"},
+            "image_ref": {"$ref": "#/$defs/ref_string"},
+            "image_digest": {"$ref": "#/$defs/oci_digest"}
+          }
+        }
+      }
+    },
+    "endpoint": {
+      "description": "Private namespace-local per-seat bot action endpoint requirement. Transport, method, and path are pinned to mTLS HTTP/JSON POST /v0/decide carrying the canonical poker-protocol::v0 envelope.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seat",
+        "transport",
+        "method",
+        "path",
+        "host",
+        "port",
+        "network_scope",
+        "mtls"
+      ],
+      "properties": {
+        "seat": {"type": "integer", "minimum": 0, "maximum": 9},
+        "transport": {"const": "mtls_http_json"},
+        "method": {"const": "POST"},
+        "path": {"const": "/v0/decide"},
+        "host": {
+          "description": "Namespace-local service host the orchestrator will resolve via Kubernetes DNS. Public hosts/IPs are rejected by the semantic validator.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "pattern": "^[A-Za-z0-9.-]+$"
+        },
+        "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+        "network_scope": {
+          "description": "Traffic must stay inside the match runtime namespace; no public ingress, no bot-to-bot.",
+          "const": "namespace_local"
+        },
+        "timeout_ms": {
+          "description": "Optional per-seat decision deadline override. Inherits decision_policy.decision_timeout_ms when absent.",
+          "$ref": "#/$defs/positive_int"
+        },
+        "mtls": {
+          "description": "References to mTLS material the orchestrator mounts. References only; raw key/cert PEM never appears in the job payload.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "client_cert_secret_ref",
+            "client_key_secret_ref",
+            "ca_cert_secret_ref"
+          ],
+          "properties": {
+            "client_cert_secret_ref": {"$ref": "#/$defs/ref_string"},
+            "client_key_secret_ref": {"$ref": "#/$defs/ref_string"},
+            "ca_cert_secret_ref": {"$ref": "#/$defs/ref_string"}
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "description": "Destination references for the artifacts the engine/orchestrator will produce. These are write-target refs only; the result envelope itself is BOT-99.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "log_destination",
+        "replay_destination",
+        "result_manifest_destination"
+      ],
+      "properties": {
+        "log_destination": {"$ref": "#/$defs/ref_string"},
+        "replay_destination": {"$ref": "#/$defs/ref_string"},
+        "result_manifest_destination": {"$ref": "#/$defs/ref_string"},
+        "audit_destination": {"$ref": "#/$defs/ref_string"}
+      }
+    }
+  }
+}

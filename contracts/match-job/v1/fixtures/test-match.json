@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "job_id": "job-test-local-0001",
+  "match_id": "match-test-local-0001",
+  "queue_type": "test",
+  "match_format": "single_table_match",
+  "game": {
+    "game_id": "poker-holdem-nl",
+    "game_version": "1.0.0",
+    "ruleset_version": {
+      "name": "holdem-no-limit",
+      "major": 1,
+      "minor": 0
+    },
+    "engine": {
+      "version": "0.7.0",
+      "image_ref": "registry.internal.bout.dev/engine-server:0.7.0",
+      "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  },
+  "schema_versions": {
+    "protocol_version": 0,
+    "state_schema_version": 1,
+    "replay_schema_version": 2,
+    "audit_schema_version": 0
+  },
+  "table": {
+    "table_size": 4,
+    "betting": "no_limit",
+    "small_blind": 10,
+    "big_blind": 20,
+    "initial_stack": 2000,
+    "ante": null,
+    "max_hands": 50,
+    "violation_threshold": 1
+  },
+  "decision_policy": {
+    "decision_timeout_ms": 1000
+  },
+  "seed": {
+    "commitment": "4773d12e2371bb935b9a0f5439b4a1c3ad3f2414b86980f8418d1cfabdfadfef",
+    "material": {
+      "kind": "local_test_only",
+      "seed_hex": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+    }
+  },
+  "participants": [
+    {
+      "seat": 0,
+      "player_id": "player-fixture-0",
+      "creator_id": "creator-fixture",
+      "bot_id": "bot-check-fold",
+      "bot_version_id": "botver-check-fold-1",
+      "resource_tier": "standard",
+      "artifacts": {
+        "source_ref": "git+https://git.internal.bout.dev/fixtures/check-fold@v1",
+        "source_hash": "5fbd496e73e4c1ec56e932832d5f8d22741afaa6c727d0851de144972d9356fe",
+        "artifact_hash": "35570150691ba151a927796f2e6be694bb3a37e8d4dc7010e232ad3dfd421cdb",
+        "image_ref": "registry.internal.bout.dev/bots/check-fold:1",
+        "image_digest": "sha256:2a0a6fffadccd196e370e47c290934b0dc125ecb1f9d6b5dcb5d2e91480dcef3"
+      }
+    },
+    {
+      "seat": 1,
+      "player_id": "player-fixture-1",
+      "creator_id": "creator-fixture",
+      "bot_id": "bot-calling-station",
+      "bot_version_id": "botver-calling-station-1",
+      "resource_tier": "standard",
+      "artifacts": {
+        "source_ref": "git+https://git.internal.bout.dev/fixtures/calling-station@v1",
+        "source_hash": "562005d3f4be1de5614c4d5b2d626be322249f2d1324b29fc9aaed24aeace4b3",
+        "artifact_hash": "7e6729d74d4212001a1113bc78dc8fe543fe0b792027059b72197dbce44fbc3a",
+        "image_ref": "registry.internal.bout.dev/bots/calling-station:1",
+        "image_digest": "sha256:1194a2a47e62fcc657fc9b1bc09e4a647a0b4fc4853a2f1917614488f6ebfe06"
+      }
+    },
+    {
+      "seat": 2,
+      "player_id": "player-fixture-2",
+      "creator_id": "creator-fixture",
+      "bot_id": "bot-simple-aggressive",
+      "bot_version_id": "botver-simple-aggressive-1",
+      "resource_tier": "standard",
+      "artifacts": {
+        "source_ref": "git+https://git.internal.bout.dev/fixtures/simple-aggressive@v1",
+        "source_hash": "975946fd74eb3f87d7b70d5c46e352200abf855700027672c802cefd7800fa01",
+        "artifact_hash": "2413a19a9f89a2083645999dfed6c6c4639fb46b6bad7f6591cf155ab14bb040",
+        "image_ref": "registry.internal.bout.dev/bots/simple-aggressive:1",
+        "image_digest": "sha256:5bd53ce3d767a4200b015fe3c7a57ce0d88e215645f0a2a486131add004345ad"
+      }
+    },
+    {
+      "seat": 3,
+      "player_id": "player-fixture-3",
+      "creator_id": "creator-fixture",
+      "bot_id": "bot-random-legal",
+      "bot_version_id": "botver-random-legal-1",
+      "resource_tier": "standard",
+      "artifacts": {
+        "source_ref": "git+https://git.internal.bout.dev/fixtures/random-legal@v1",
+        "source_hash": "539d4eda279c905c44302edd93eded76e4f0e7bd3f912b90bfad3d1c1211f161",
+        "artifact_hash": "650297d83904f5a61b190024e1caf9effbb4e324616f46df7a030885bd590055",
+        "image_ref": "registry.internal.bout.dev/bots/random-legal:1",
+        "image_digest": "sha256:e4238c5098378e473a45ca3a931724b55be3f48ab81c6e402920a728c1e9c49e"
+      }
+    }
+  ],
+  "endpoints": [
+    {
+      "seat": 0,
+      "transport": "mtls_http_json",
+      "method": "POST",
+      "path": "/v0/decide",
+      "host": "bot-seat-0.match-test-local-0001.svc.cluster.local",
+      "port": 8443,
+      "network_scope": "namespace_local",
+      "mtls": {
+        "client_cert_secret_ref": "secret://match-test/engine-client-cert",
+        "client_key_secret_ref": "secret://match-test/engine-client-key",
+        "ca_cert_secret_ref": "secret://match-test/match-ca"
+      }
+    },
+    {
+      "seat": 1,
+      "transport": "mtls_http_json",
+      "method": "POST",
+      "path": "/v0/decide",
+      "host": "bot-seat-1.match-test-local-0001.svc.cluster.local",
+      "port": 8443,
+      "network_scope": "namespace_local",
+      "mtls": {
+        "client_cert_secret_ref": "secret://match-test/engine-client-cert",
+        "client_key_secret_ref": "secret://match-test/engine-client-key",
+        "ca_cert_secret_ref": "secret://match-test/match-ca"
+      }
+    },
+    {
+      "seat": 2,
+      "transport": "mtls_http_json",
+      "method": "POST",
+      "path": "/v0/decide",
+      "host": "bot-seat-2.match-test-local-0001.svc.cluster.local",
+      "port": 8443,
+      "network_scope": "namespace_local",
+      "mtls": {
+        "client_cert_secret_ref": "secret://match-test/engine-client-cert",
+        "client_key_secret_ref": "secret://match-test/engine-client-key",
+        "ca_cert_secret_ref": "secret://match-test/match-ca"
+      }
+    },
+    {
+      "seat": 3,
+      "transport": "mtls_http_json",
+      "method": "POST",
+      "path": "/v0/decide",
+      "host": "bot-seat-3.match-test-local-0001.svc.cluster.local",
+      "port": 8443,
+      "network_scope": "namespace_local",
+      "mtls": {
+        "client_cert_secret_ref": "secret://match-test/engine-client-cert",
+        "client_key_secret_ref": "secret://match-test/engine-client-key",
+        "ca_cert_secret_ref": "secret://match-test/match-ca"
+      }
+    }
+  ],
+  "artifacts": {
+    "log_destination": "file:///var/run/bout/match-test-local-0001/logs/",
+    "replay_destination": "file:///var/run/bout/match-test-local-0001/replay.jsonl",
+    "result_manifest_destination": "file:///var/run/bout/match-test-local-0001/result.json"
+  }
+}
